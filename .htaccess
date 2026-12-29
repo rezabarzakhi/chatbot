@@ -1,0 +1,26 @@
+# هسته چت‌بات GapGPT - تنظیمات Apache
+
+# جلوگیری از لیست دایرکتوری
+Options -Indexes
+
+# محافظت از فایل‌های حساس
+<FilesMatch "^(config\.php|\.env|.*\.log)$">
+    Require all denied
+</FilesMatch>
+
+# محافظت از پوشه config و includes و logs
+RewriteEngine On
+
+RewriteRule ^config/ - [F,L]
+RewriteRule ^data/ - [F,L]
+RewriteRule ^includes/ - [F,L]
+RewriteRule ^logs/ - [F,L]
+RewriteRule ^knowledge/ - [F,L]
+
+# جلوگيري از دانلود مستقيم فايل‌هاي داده و پشتيبان
+<FilesMatch "\.(?:json|jsonl|sqlite|sqlite3|db|bak|old|zip)$">
+    Require all denied
+</FilesMatch>
+
+# اگر درخواست به ریشه /chatbot بیاید، به public هدایت شود (اختیاری)
+# در صورت استفاده از VirtualHost یا Alias بهتر است DocumentRoot را روی public بگذارید.

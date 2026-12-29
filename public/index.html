@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هسته فروش هوشمند | نیکسا</title>
+<link rel="stylesheet" href="assets/css/chat.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">◆</div>
+      <div>
+        <div class="brand-name">نیکسا</div>
+        <div class="brand-sub">پشتیبانی فروش</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button type="button" class="nav-item active" data-view="chat">گفتگو</button>
+      <button type="button" class="nav-item" data-view="history">تاریخچه</button>
+      <button type="button" class="nav-item" data-view="knowledge">محتوا</button>
+      <button type="button" class="nav-item" data-view="projects">پروژه‌ها و کلیدها</button>
+      <button type="button" class="nav-item" data-view="settings">تنظیمات</button>
+      <a class="nav-item link" href="docs.html">راهنمای اتصال</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="pill" id="stagePill">مرحله: —</div>
+      <div class="pill muted" id="chunkPill">چانک: —</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">گفتگو</h1>
+        <p class="lead" id="viewLead">مشاور فروش هوشمند</p>
+      </div>
+      <div class="top-actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <label class="hint" style="margin:0;display:flex;align-items:center;gap:8px">
+          پروژه فعال
+          <select id="activeProject" style="min-width:160px">
+            <option value="default">پیش‌فرض (default)</option>
+          </select>
+        </label>
+        <button type="button" id="btnClear" class="btn ghost">گفتگوی جدید</button>
+      </div>
+    </header>
+
+    <section id="view-chat" class="view">
+      <div id="messages" class="messages">
+        <div class="message system"><div class="bubble">سلام، خوش اومدید. هر سؤالی درباره نقره و سرمایه‌گذاری دارید بپرسید.</div></div>
+      </div>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="پیام مشتری را بنویسید…"></textarea>
+        <button type="button" id="btnSend" class="btn primary">ارسال</button>
+      </div>
+      <div class="composer-meta"><span id="status">آماده</span><span id="tokenInfo"></span></div>
+    </section>
+
+    <section id="view-history" class="view hidden">
+      <div class="hist-toolbar card">
+        <div class="grid-2">
+          <label>جستجو<input id="histSearch" placeholder="متن سؤال، جواب یا session"></label>
+          <label>تعداد در صفحه
+            <select id="histPerPage">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button type="button" id="btnHistSearch" class="btn primary">جستجو / بروزرسانی</button>
+          <span id="histStats" class="hint"></span>
+        </div>
+      </div>
+      <div id="histList" class="hist-list"></div>
+      <div class="hist-pager row">
+        <button type="button" id="histPrev" class="btn ghost">قبلی</button>
+        <span id="histPageInfo">صفحه 1</span>
+        <button type="button" id="histNext" class="btn ghost">بعدی</button>
+      </div>
+      <div id="histDetail" class="card hist-detail hidden"></div>
+    </section>
+
+    <section id="view-knowledge" class="view hidden">
+      <div class="card" style="margin-bottom:12px">
+        <label>ویرایش دانش کدام پروژه؟
+          <select id="kbScope">
+            <option value="default">پیش‌فرض (default) — دانش عمومی</option>
+          </select>
+        </label>
+        <p class="hint" id="kbScopeHint">برای هر پروژه می‌توانید چانک، اسکریپت و مراحل جدا تعریف کنید. اگر خالی بماند، در چت از پیش‌فرض استفاده می‌شود.</p>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="fields">فیلدها (ساختاری)</button>
+        <button type="button" class="tab" data-tab="chunks">چانک‌ها (فایل)</button>
+        <button type="button" class="tab" data-tab="stages">مراحل فروش</button>
+        <button type="button" class="tab" data-tab="script">اسکریپت کلی</button>
+        <button type="button" class="tab" data-tab="guide">راهنما</button>
+      </div>
+      <div class="kb-grid">
+        <div class="kb-side">
+          <div id="chunkList" class="list"></div>
+          <button type="button" id="btnNewChunk" class="btn ghost block">＋ چانک جدید</button>
+          <div id="stageList" class="list hidden"></div>
+        </div>
+        <div class="kb-editor card">
+          <div id="pane-fields">
+            <p class="hint">ویرایش ساختاری داده خام — بدون تغییر رفتار چت. بعد از «ذخیره همه + کامپایل» همان script.md و chunks ساخته می‌شود. برای کسب‌وکار دیگر فقط متغیرها و فیلدها را عوض کنید.</p>
+            <div class="row-actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+              <button type="button" id="btnSaveAllFields" class="primary">ذخیره همه + کامپایل</button>
+              <button type="button" id="btnMigrateFields" class="ghost">بازسازی فیلدها از فایل‌های فعلی</button>
+              <button type="button" id="btnAddKnowledgeField" class="ghost">＋ فیلد دانش جدید</button>
+              <button type="button" id="btnAddScriptSection" class="ghost">＋ بخش اسکریپت جدید</button>
+            </div>
+            <div class="field-block">
+              <h4>۱) متغیرهای کسب‌وکار (قابل تعویض برای هر برند/محصول)</h4>
+              <div class="grid-2" id="fieldsVariables"></div>
+            </div>
+            <div class="field-block">
+              <h4>۲) بخش‌های اسکریپت فروش</h4>
+              <p class="hint">هر بخش یک قانون گفتگو است (سلام، قیمت، رقیب، AIDA و ...).</p>
+              <div id="fieldsScriptList" class="list"></div>
+            </div>
+            <div class="field-block">
+              <h4>۳) فیلدهای دانش — گروه‌بندی‌شده</h4>
+              <p class="hint">مثال عنوان: «وقتی اسم رقیب می‌آید» — نام رقیب را در پارامترها تایپ کنید.</p>
+              <div id="fieldsGroupFilters" class="row-actions" style="margin-bottom:8px;flex-wrap:wrap;gap:6px"></div>
+              <div id="fieldsKnowledgeList" class="list"></div>
+            </div>
+            <div class="kb-editor card" id="fieldsEditorCard">
+              <h4 id="fieldEditorHeading">ویرایش فیلد انتخاب‌شده</h4>
+              <div class="grid-2">
+                <label>شناسه<input type="text" id="fieldIdVisible" placeholder="مثلاً 17-nadir-brands"></label>
+                <label>گروه
+                  <select id="fieldGroup">
+                    <option value="identity">هویت و معرفی</option>
+                    <option value="product">محصول</option>
+                    <option value="product_template">قالب محصول</option>
+                    <option value="contact">تماس و شعب</option>
+                    <option value="competition">رقبا و مقایسه</option>
+                    <option value="pricing">قیمت</option>
+                    <option value="trust">اعتماد و ضمانت</option>
+                    <option value="sales_process">فرآیند فروش</option>
+                    <option value="process">فرآیند خرید/ارسال</option>
+                    <option value="audience">مخاطب</option>
+                    <option value="objections">اعتراض‌ها</option>
+                    <option value="templates">قالب‌های خالی</option>
+                    <option value="knowledge">عمومی</option>
+                    <option value="script">اسکریپت</option>
+                    <option value="stages">مراحل</option>
+                  </select>
+                </label>
+              </div>
+              <label>عنوان فیلد<input type="text" id="fieldTitle" placeholder="مثلاً وقتی اسم رقیب نادر می‌آید"></label>
+              <label>چه موقع در چت استفاده شود؟<input type="text" id="fieldWhen" placeholder="وقتی مشتری از رقیب / برند دیگر حرف می‌زند"></label>
+              <label>کلمات کلیدی فعال‌ساز (با کاما)<input type="text" id="fieldKeywords" placeholder="نادر, رقیب, برند"></label>
+              <div class="grid-2">
+                <label>نوع
+                  <select id="fieldType">
+                    <option>general</option><option>intro</option><option>features</option><option>pricing</option>
+                    <option>payment</option><option>support</option><option>audience</option><option>benefits</option>
+                    <option>comparison</option><option>security</option><option>process</option>
+                    <option>objection</option><option>cta</option><option>contact</option>
+                  </select>
+                </label>
+                <label>اولویت
+                  <select id="fieldPriority"><option>normal</option><option>high</option><option>low</option></select>
+                </label>
+              </div>
+              <label>نباید (DONT)<input type="text" id="fieldDont" placeholder="چه کاری نکند"></label>
+              <div id="fieldParamsBox" class="field-block">
+                <h4>پارامترهای قابل ویرایش (مثل نام رقیب)</h4>
+                <div id="fieldParamsList"></div>
+                <button type="button" id="btnAddParam" class="ghost">＋ پارامتر</button>
+              </div>
+              <label>محتوای پاسخ / دانش<textarea id="fieldContent" rows="14" placeholder="متن کامل این بخش..."></textarea></label>
+              <input type="hidden" id="fieldId">
+              <input type="hidden" id="fieldKind" value="knowledge">
+              <div class="row-actions">
+                <button type="button" id="btnSaveField" class="primary">اعمال روی این فیلد</button>
+                <button type="button" id="btnSaveAllFields2" class="primary">ذخیره همه + کامپایل</button>
+                <button type="button" id="btnDeleteField" class="ghost">حذف فیلد (با تأیید)</button>
+              </div>
+            </div>
+            <p id="fieldsStatus" class="status-line" style="font-weight:600;padding:8px;border-radius:8px;background:rgba(59,130,246,0.12)"></p>
+            <pre id="fieldsDebug" style="display:none;white-space:pre-wrap;font-size:12px;opacity:.85;max-height:120px;overflow:auto"></pre>
+          </div>
+          <div id="pane-chunks" class="hidden">
+            <div class="grid-2">
+              <label>شناسه<input id="edId" readonly></label>
+              <label>نوع (TYPE)
+                <select id="edType">
+                  <option>general</option><option>intro</option><option>features</option><option>pricing</option>
+                  <option>payment</option><option>support</option><option>audience</option><option>benefits</option>
+                  <option>comparison</option><option>integration</option><option>security</option><option>process</option>
+                  <option>objection</option><option>cta</option><option>contact</option><option>limits</option>
+                </select>
+              </label>
+            </div>
+            <label>عنوان<input id="edTitle"></label>
+            <label>کلمات کلیدی<input id="edKeywords" placeholder="با ویرگول"></label>
+            <div class="grid-2">
+              <label>اولویت
+                <select id="edPriority"><option>normal</option><option>high</option><option>low</option></select>
+              </label>
+              <label>WHEN<input id="edWhen"></label>
+            </div>
+            <label>DONT<input id="edDont"></label>
+            <label>محتوا<textarea id="edContent" rows="12"></textarea></label>
+            <div class="row">
+              <button type="button" id="btnSaveChunk" class="btn primary">ذخیره چانک</button>
+              <button type="button" id="btnDeleteChunk" class="btn danger">حذف</button>
+            </div>
+          </div>
+          <div id="pane-stages" class="hidden">
+            <p class="hint">JSON مراحل فروش را ویرایش و ذخیره کنید.</p>
+            <label>مراحل<textarea id="edStages" rows="18" class="code"></textarea></label>
+            <button type="button" id="btnSaveStages" class="btn primary">ذخیره مراحل</button>
+          </div>
+          <div id="pane-script" class="hidden">
+            <label>اسکریپت کلی<textarea id="edScript" rows="18"></textarea></label>
+            <button type="button" id="btnSaveScript" class="btn primary">ذخیره اسکریپت</button>
+          </div>
+          <div id="pane-guide" class="hidden prose">
+            <h3>چانک و مراحل</h3>
+            <p>TYPE و WHEN بازیابی دانش را دقیق می‌کنند. مراحل ترتیب فروش را کنترل می‌کنند. تاریخچه همه سؤال/جواب‌ها را نگه می‌دارد.</p>
+          </div>
+          <p id="kbStatus" class="status-line"></p>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="view-projects" class="view hidden">
+      <div class="card">
+        <p class="hint">با <b>کلید اصلی</b> (تنظیمات) برای هر اپ یک پروژه بسازید. هر پروژه کلید API و پوشه دانش جدا دارد. اگر دانش پروژه خالی باشد از «پیش‌فرض» استفاده می‌شود.</p>
+        <div class="grid-2">
+          <label>نام پروژه<input id="projName" placeholder="مثلاً فروشگاه من"></label>
+          <label>شناسه انگلیسی (اختیاری)<input id="projSlug" placeholder="my-shop"></label>
+        </div>
+        <button type="button" id="btnCreateProject" class="btn primary">ساخت پروژه و کلید API</button>
+        <button type="button" id="btnReloadProjects" class="btn ghost">بروزرسانی لیست</button>
+        <p id="projStatus" class="status-line"></p>
+      </div>
+      <div id="projList" class="hist-list" style="margin-top:14px;max-height:none;min-height:120px"></div>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <div class="card narrow">
+        <h3 style="margin-bottom:10px">کلیدها (ذخیره روی سرور)</h3>
+        <p class="hint" id="settingsBootstrapHint"></p>
+        <label>کلید GapGPT (sk-...)<input type="password" id="gapgptApiKey" placeholder="از پنل GapGPT"></label>
+        <label>آدرس API GapGPT<input id="gapgptBaseUrl" value="https://api.gapapi.com/v1" dir="ltr"></label>
+        <label>نام مدل<input id="defaultModel" value="gapgpt-qwen-3.5" dir="ltr"></label>
+        <label>کلید اصلی هسته (core_api_key)<input type="password" id="coreApiKey" placeholder="یک رمز قوی برای دسترسی به API"></label>
+        <button type="button" id="btnGenCoreKey" class="btn ghost">تولید کلید اصلی تصادفی</button>
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+        <h3 style="margin-bottom:10px">تنظیمات گفتگو</h3>
+        <label>دستور اضافی سیستم<textarea id="systemPrompt" rows="3"></textarea></label>
+        <div class="grid-2">
+          <label>Temperature<input type="number" id="temperature" min="0" max="2" step="0.1" value="0.7"></label>
+          <label>Max Tokens<input type="number" id="maxTokens" min="64" max="8192" step="64" value="2048"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="requireCoreAuth" checked> الزام احراز هویت API</label>
+        <label class="check"><input type="checkbox" id="historyEnabled" checked> ذخیره تاریخچه روی سرور</label>
+        <label class="check"><input type="checkbox" id="useStream"> استریم SSE</label>
+        <label class="check"><input type="checkbox" id="autoStage" checked> تشخیص خودکار مرحله</label>
+        <label class="check"><input type="checkbox" id="humanTyping" checked> تایپ انسانی</label>
+        <label>سرعت تایپ
+          <select id="typingSpeed">
+            <option value="slow">کند</option>
+            <option value="medium" selected>متوسط</option>
+            <option value="fast">سریع</option>
+          </select>
+        </label>
+        <label>تأخیر قبل از شروع پاسخ (ms)
+          <input type="number" id="typingDelay" min="0" max="5000" step="100" value="600">
+        </label>
+        <label>قفل مرحله
+          <select id="forcedStage">
+            <option value="">—</option>
+            <option>attention</option><option>interest</option><option>desire</option>
+            <option>action</option><option>objection</option>
+          </select>
+        </label>
+        <p class="hint">کلید GapGPT و کلید اصلی روی سرور ذخیره می‌شوند و برای API هم استفاده می‌شوند. تایپ انسانی فقط ظاهر همین پنل است.</p>
+        <button type="button" id="btnSaveSettings" class="btn primary">ذخیره روی سرور</button>
+        <p id="settingsStatus" class="status-line"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="assets/js/chat.js?v=fields3"></script>
+</body>
+</html>

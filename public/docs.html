@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>راهنمای کامل API | هسته فروش</title>
+<link rel="stylesheet" href="assets/css/chat.css">
+<style>
+.docs{max-width:920px;margin:0 auto;padding:28px 20px 100px}
+.docs h1{font-size:1.6rem;margin-bottom:6px}
+.docs .sub{color:var(--muted);margin-bottom:20px;font-size:.95rem}
+.docs h2{margin-top:36px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:1.2rem}
+.docs h3{margin-top:20px;color:var(--accent);font-size:1.02rem}
+.docs h4{margin-top:14px;font-size:.95rem}
+.docs p,.docs li{color:var(--muted);line-height:1.85;margin:8px 0}
+.docs ul,.docs ol{padding-right:1.2rem}
+.docs pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;direction:ltr;text-align:left;font-size:.8rem;line-height:1.55;margin:10px 0}
+.docs code{background:var(--panel);padding:2px 6px;border-radius:6px;font-size:.88em}
+.docs table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.88rem}
+.docs th,.docs td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+.docs th{background:var(--card);color:var(--text)}
+.back{display:inline-block;margin-bottom:16px;color:var(--accent);text-decoration:none}
+.note{background:#1a2440;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;color:var(--text);font-size:.9rem}
+.warn{background:#2a1f12;border:1px solid #6b4a20;border-radius:12px;padding:12px 14px;margin:12px 0;color:var(--text);font-size:.9rem}
+.toc a{display:block;color:var(--accent);text-decoration:none;margin:4px 0;font-size:.92rem}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="docs">
+<a class="back" href="index.html">← بازگشت به پنل</a>
+<h1>راهنمای کامل API هسته فروش</h1>
+<p class="sub">نسخه هم‌تراز با هسته چندپروژه‌ای · GapGPT · دانش چانک‌شده · مدل AIDA</p>
+
+<div class="note">
+<strong>Base URL:</strong><br>
+<code dir="ltr">https://YOUR_HOST/chatbot/api/</code><br><br>
+<strong>پنل:</strong> <code dir="ltr">https://YOUR_HOST/chatbot/public/</code>
+</div>
+
+<nav class="toc">
+<strong>فهرست</strong>
+<a href="#auth">۱. احراز هویت و انواع کلید</a>
+<a href="#chat">۲. چت (اصلی)</a>
+<a href="#knowledge">۳. دانش، اسکریپت، مراحل</a>
+<a href="#projects">۴. پروژه‌ها و کلیدها</a>
+<a href="#history">۵. تاریخچه</a>
+<a href="#settings">۶. تنظیمات سرور</a>
+<a href="#health">۷. سلامت</a>
+<a href="#aida">۸. مدل AIDA و رفتار فروش</a>
+<a href="#multi">۹. اتصال چند اپ</a>
+<a href="#errors">۱۰. خطاها و کدها</a>
+<a href="#limits">۱۱. محدودیت‌ها و نکات</a>
+</nav>
+
+<!-- ========== AUTH ========== -->
+<h2 id="auth">۱. احراز هویت</h2>
+<p>تقریباً همه اندپوینت‌ها نیاز به کلید دارند:</p>
+<pre>Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json</pre>
+<p>جایگزین:</p>
+<pre>X-API-Key: YOUR_API_KEY</pre>
+
+<table>
+<tr><th>نوع کلید</th><th>از کجا</th><th>دسترسی</th></tr>
+<tr>
+  <td><b>کلید اصلی (master / core)</b></td>
+  <td>تنظیمات پنل → ذخیره روی سرور</td>
+  <td>چت با دانش پیش‌فرض، مدیریت پروژه‌ها، تنظیمات سرور، ویرایش دانش پیش‌فرض یا هر پروژه با <code>project_id</code></td>
+</tr>
+<tr>
+  <td><b>کلید پروژه</b></td>
+  <td>منوی «پروژه‌ها و کلیدها»</td>
+  <td>چت با دانش همان پروژه (یا fallback به پیش‌فرض)، ویرایش دانش همان پروژه</td>
+</tr>
+</table>
+
+<div class="warn">
+کلید GapGPT فقط روی سرور می‌ماند و هیچ‌وقت به کلاینت داده نمی‌شود. اپ‌ها فقط کلید اصلی یا کلید پروژه را می‌گیرند.
+</div>
+
+<h3>نگاشت کلید → دانش</h3>
+<table>
+<tr><th>کلید درخواست</th><th>دانش در چت</th></tr>
+<tr><td>کلید اصلی</td><td><code>knowledge/default/</code></td></tr>
+<tr><td>کلید پروژه (دانش پر)</td><td><code>knowledge/projects/{slug}/</code></td></tr>
+<tr><td>کلید پروژه (دانش خالی)</td><td>fallback به <code>knowledge/default/</code></td></tr>
+</table>
+
+<!-- ========== CHAT ========== -->
+<h2 id="chat">۲. چت — اندپوینت اصلی</h2>
+<p><code>POST /chatbot/api/chat.php</code></p>
+
+<h3>بدنه درخواست</h3>
+<pre>{
+  "message": "سلام، راهنمایی می‌خوام",
+  "history": [
+    { "role": "user", "content": "پیام قبلی کاربر" },
+    { "role": "assistant", "content": "پاسخ قبلی" }
+  ],
+  "messages": null,
+  "stage": "interest",
+  "auto_stage": true,
+  "use_knowledge": true,
+  "system_prompt": null,
+  "model": null,
+  "temperature": 0.7,
+  "max_tokens": 1024,
+  "top_p": 0.95,
+  "stream": false,
+  "session_id": "app-user-42"
+}</pre>
+
+<table>
+<tr><th>فیلد</th><th>نوع</th><th>پیش‌فرض</th><th>توضیح</th></tr>
+<tr><td>message</td><td>string</td><td>—</td><td>پیام کاربر. یا به‌جای آن <code>messages</code> کامل بفرستید</td></tr>
+<tr><td>history</td><td>array</td><td>[]</td><td>تاریخچه قبلی <b>بدون</b> پیام فعلی؛ هر آیتم <code>role</code> + <code>content</code></td></tr>
+<tr><td>messages</td><td>array</td><td>—</td><td>آرایه کامل OpenAI-style؛ اگر باشد بر message/history اولویت دارد</td></tr>
+<tr><td>stage</td><td>string</td><td>—</td><td>اختیاری: attention, interest, desire, action, objection</td></tr>
+<tr><td>auto_stage</td><td>bool</td><td>true</td><td>تشخیص خودکار مرحله از متن</td></tr>
+<tr><td>use_knowledge</td><td>bool</td><td>true</td><td>اعمال اسکریپت + چانک + مراحل</td></tr>
+<tr><td>system_prompt</td><td>string</td><td>—</td><td>دستور اضافی؛ به system prompt ساخته‌شده اضافه/ادغام می‌شود</td></tr>
+<tr><td>model</td><td>string</td><td>از تنظیمات سرور</td><td>مثلاً gapgpt-qwen-3.6</td></tr>
+<tr><td>temperature</td><td>number</td><td>تنظیمات سرور</td><td>0 تا 2</td></tr>
+<tr><td>max_tokens</td><td>number</td><td>تنظیمات سرور</td><td>سقف خروجی</td></tr>
+<tr><td>top_p</td><td>number</td><td>0.95</td><td>—</td></tr>
+<tr><td>stream</td><td>bool</td><td>false</td><td>اگر true باشد خروجی SSE است؛ برای اکثر اپ‌ها false بگذارید</td></tr>
+<tr><td>session_id</td><td>string</td><td>null</td><td>شناسه نشست برای ذخیره تاریخچه</td></tr>
+</table>
+
+<h3>پاسخ موفق (stream=false)</h3>
+<pre>{
+  "success": true,
+  "reply": "متن پاسخ فارسی...",
+  "model": "Qwen/...",
+  "usage": {
+    "prompt_tokens": 520,
+    "completion_tokens": 140,
+    "total_tokens": 660
+  },
+  "finish_reason": "stop",
+  "id": "chatcmpl-...",
+  "history_id": 18,
+  "used_chunks": ["03-discovery", "04-value"],
+  "chunk_count": 2,
+  "stage": "interest",
+  "stage_title": "ایجاد علاقه (Interest)",
+  "suggest_next": ["desire"],
+  "next_stage": "desire",
+  "project": "my-shop",
+  "knowledge_source": "project"
+}</pre>
+
+<table>
+<tr><th>فیلد</th><th>معنی</th></tr>
+<tr><td>reply</td><td>متن نهایی برای نمایش به کاربر</td></tr>
+<tr><td>stage / stage_title</td><td>مرحله فعلی AIDA</td></tr>
+<tr><td>next_stage</td><td>پیشنهاد مرحله بعد برای درخواست بعدی</td></tr>
+<tr><td>used_chunks</td><td>شناسه چانک‌های تزریق‌شده</td></tr>
+<tr><td>project</td><td>slug پروژه (اگر با کلید پروژه آمده باشد)</td></tr>
+<tr><td>knowledge_source</td><td><code>project</code> یا <code>default</code></td></tr>
+<tr><td>history_id</td><td>شناسه رکورد ذخیره‌شده در تاریخچه (اگر فعال باشد)</td></tr>
+</table>
+
+<h3>نمونه cURL</h3>
+<pre>curl -s -X POST "https://YOUR_HOST/chatbot/api/chat.php" \
+  -H "Authorization: Bearer PROJECT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "سلام قیمت چقدره؟",
+    "session_id": "mobile-user-9",
+    "stream": false,
+    "use_knowledge": true
+  }'</pre>
+
+<h3>نمونه JavaScript</h3>
+<pre>async function askBot(userText, history = []) {
+  const res = await fetch("https://YOUR_HOST/chatbot/api/chat.php", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + process.env.CHATBOT_API_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: userText,
+      history,
+      session_id: "web-" + userId,
+      stream: false
+    })
+  });
+  const data = await res.json();
+  if (!res.ok || data.success === false) {
+    throw new Error(data.error || "chat failed");
+  }
+  return data; // data.reply, data.stage, data.next_stage
+}</pre>
+
+<h3>نمونه PHP</h3>
+<pre>$payload = json_encode([
+  "message" => $userText,
+  "history" => $history,
+  "session_id" => "php-" . $userId,
+  "stream" => false,
+]);
+$ch = curl_init("https://YOUR_HOST/chatbot/api/chat.php");
+curl_setopt_array($ch, [
+  CURLOPT_POST => true,
+  CURLOPT_HTTPHEADER => [
+    "Authorization: Bearer " . getenv("CHATBOT_API_KEY"),
+    "Content-Type: application/json",
+  ],
+  CURLOPT_POSTFIELDS => $payload,
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_TIMEOUT => 120,
+]);
+$data = json_decode(curl_exec($ch), true);
+curl_close($ch);
+echo $data["reply"] ?? ($data["error"] ?? "error");</pre>
+
+<div class="note">
+<strong>stream=true:</strong> پاسخ به‌صورت Server-Sent Events است. هدرهای کمکی مثل <code>X-Stage</code> و <code>X-Used-Chunks</code> ممکن است ست شوند. ذخیره تاریخچه در حالت استریم ممکن است کامل نباشد؛ برای اپ‌های ساده <code>stream: false</code> توصیه می‌شود.
+</div>
+
+<!-- ========== KNOWLEDGE ========== -->
+<h2 id="knowledge">۳. دانش، اسکریپت و مراحل</h2>
+<p><code>/chatbot/api/knowledge.php</code></p>
+
+<h3>کدام دانش ویرایش می‌شود؟</h3>
+<ul>
+<li>با <b>کلید پروژه</b> → همیشه دانش همان پروژه</li>
+<li>با <b>کلید اصلی</b> → پیش‌فرض، مگر <code>project_id</code> یا <code>project_slug</code> بفرستید</li>
+</ul>
+
+<pre># لیست چانک‌های یک پروژه با کلید اصلی
+GET /chatbot/api/knowledge.php?action=list&amp;project_id=proj_xxxxxx
+
+# یا
+GET /chatbot/api/knowledge.php?action=list&amp;project_slug=my-shop</pre>
+
+<p>در POST هم می‌توانید در JSON بفرستید: <code>"project_id": "proj_xxx"</code></p>
+
+<h3>GET</h3>
+<table>
+<tr><th>درخواست</th><th>توضیح</th></tr>
+<tr><td><code>?action=list</code></td><td>لیست چانک‌ها (+ meta: scope، مسیر ذخیره)</td></tr>
+<tr><td><code>?action=get&amp;id=01-role</code></td><td>یک چانک کامل</td></tr>
+<tr><td><code>?action=script</code></td><td>متن اسکریپت کلی</td></tr>
+<tr><td><code>?action=stages</code></td><td>آرایه مراحل JSON</td></tr>
+<tr><td><code>?action=guide</code></td><td>راهنمای فیلدهای متادیتا</td></tr>
+</table>
+
+<h3>POST</h3>
+<table>
+<tr><th>action</th><th>بدنه مهم</th></tr>
+<tr><td>save_chunk</td><td>id, title, keywords, type, priority, when, dont, content</td></tr>
+<tr><td>create_chunk</td><td>title (id خودکار)</td></tr>
+<tr><td>delete_chunk</td><td>id</td></tr>
+<tr><td>save_script</td><td>content</td></tr>
+<tr><td>save_stages</td><td>stages (آرایه)</td></tr>
+</table>
+
+<pre>POST /chatbot/api/knowledge.php
+{
+  "action": "save_script",
+  "project_id": "proj_xxxxxx",
+  "content": "# قوانین فروش این برند..."
+}</pre>
+
+<h3>ساختار چانک Markdown</h3>
+<pre># TITLE: عنوان
+# KEYWORDS: کلمه1, کلمه2
+# TYPE: benefits
+# PRIORITY: high
+# WHEN: چه موقع استفاده شود
+# DONT: چه نگوید
+
+متن دانش...</pre>
+
+<p>TYPEهای رایج: <code>intro, features, pricing, payment, support, audience, benefits, comparison, security, process, objection, cta, contact, general</code></p>
+
+<div class="note">
+<strong>ویرایش مدیریتی vs چت:</strong> در پنل/API مدیریت، لیست چانک‌های پروژه از پوشه همان پروژه خوانده می‌شود (حتی اگر خالی باشد). در <b>چت</b> اگر پروژه خالی باشد از default خوانده می‌شود.
+</div>
+
+<!-- ========== PROJECTS ========== -->
+<h2 id="projects">۴. پروژه‌ها و کلیدها</h2>
+<p><code>/chatbot/api/projects.php</code> — <b>فقط کلید اصلی</b></p>
+
+<table>
+<tr><th>روش</th><th>کار</th></tr>
+<tr><td>GET <code>?action=list</code></td><td>لیست پروژه‌ها + کلیدها + مسیر ذخیره</td></tr>
+<tr><td>POST <code>{"action":"create","name":"...","slug":"optional"}</code></td><td>ساخت پروژه و کلید و پوشه دانش</td></tr>
+<tr><td>POST <code>{"action":"rotate","id":"proj_..."}</code></td><td>تعویض کلید</td></tr>
+<tr><td>POST <code>{"action":"revoke","id":"proj_..."}</code></td><td>لغو دسترسی</td></tr>
+<tr><td>POST <code>{"action":"delete","id":"proj_..."}</code></td><td>حذف از لیست</td></tr>
+</table>
+
+<pre>curl -s -X POST "https://YOUR_HOST/chatbot/api/projects.php" \
+  -H "Authorization: Bearer MASTER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"create","name":"اپ فروشگاه","slug":"shop-app"}'</pre>
+
+<p>پاسخ create شامل <code>project.api_key</code> است — همان را در env اپ بگذارید.</p>
+<p>مسیر دانش: <code>knowledge/projects/{slug}/chunks|script.md|stages.json</code></p>
+<p>فایل رجیستری: <code>data/projects.json</code></p>
+
+<!-- ========== HISTORY ========== -->
+<h2 id="history">۵. تاریخچه گفتگو</h2>
+<p><code>/chatbot/api/history.php</code></p>
+<p>بعد از هر چت موفق (غیر استریم) در صورت فعال بودن history ذخیره می‌شود.</p>
+
+<table>
+<tr><th>درخواست</th><th>توضیح</th></tr>
+<tr><td>GET <code>?action=list&amp;page=1&amp;per_page=20&amp;q=</code></td><td>لیست صفحه‌بندی‌شده؛ q جستجو</td></tr>
+<tr><td>GET <code>?action=get&amp;id=1</code></td><td>جزئیات یک رکورد</td></tr>
+<tr><td>GET <code>?action=stats</code></td><td>کل / امروز / مجموع توکن</td></tr>
+<tr><td>POST <code>{"action":"delete","id":1}</code></td><td>حذف</td></tr>
+</table>
+
+<p>ذخیره: SQLite در <code>data/chat_history.sqlite</code> یا در صورت نبود درایور، فایل JSONL.</p>
+
+<!-- ========== SETTINGS ========== -->
+<h2 id="settings">۶. تنظیمات سرور</h2>
+<p><code>/chatbot/api/settings.php</code></p>
+<p>کلید GapGPT، کلید اصلی، مدل، temperature و … از پنل اینجا ذخیره می‌شوند (<code>data/runtime_settings.json</code>) و روی کل API اعمال می‌شوند.</p>
+
+<table>
+<tr><th>روش</th><th>دسترسی</th></tr>
+<tr><td>GET</td><td>راه‌اندازی اولیه بدون کلید؛ بعداً با کلید اصلی</td></tr>
+<tr><td>POST</td><td>ذخیره تنظیمات (همان قواعد دسترسی)</td></tr>
+</table>
+
+<pre>POST /chatbot/api/settings.php
+{
+  "gapgpt_api_key": "sk-...",
+  "gapgpt_base_url": "https://api.gapgpt.app/v1",
+  "default_model": "gapgpt-qwen-3.6",
+  "core_api_key": "your-master-hex-key",
+  "default_temperature": 0.7,
+  "default_max_tokens": 2048,
+  "require_core_auth": true,
+  "history_enabled": true
+}</pre>
+
+<!-- ========== HEALTH ========== -->
+<h2 id="health">۷. سلامت</h2>
+<pre>GET /chatbot/api/health.php</pre>
+<p>برای مانیتورینگ و لودبالانسر؛ معمولاً بدون احراز هویت یا سبک.</p>
+
+<!-- ========== AIDA ========== -->
+<h2 id="aida">۸. مدل فروش AIDA</h2>
+<p>مراحل پیش‌فرض دانش عمومی:</p>
+<table>
+<tr><th>id</th><th>مرحله</th><th>هدف</th></tr>
+<tr><td>attention</td><td>جلب توجه</td><td>باز کردن گفتگو، معرفی انسانی، سؤال باز</td></tr>
+<tr><td>interest</td><td>علاقه</td><td>کشف نیاز و مرتبط‌سازی</td></tr>
+<tr><td>desire</td><td>تمایل</td><td>مزیت → نیاز، ملموس کردن نتیجه</td></tr>
+<tr><td>action</td><td>اقدام</td><td>یک CTA مشخص و کم‌اصطکاک</td></tr>
+<tr><td>objection</td><td>رفع تردید</td><td>تأیید نگرانی، پاسخ کوتاه، برگشت به اقدام</td></tr>
+</table>
+<p>هر پروژه می‌تواند <code>stages.json</code> خودش را داشته باشد. با <code>auto_stage: true</code> مدل از روی متن کاربر مرحله را حدس می‌زند؛ می‌توانید <code>stage</code> را دستی هم بفرستید.</p>
+
+<!-- ========== MULTI APP ========== -->
+<h2 id="multi">۹. الگوی پیشنهادی چند اپ</h2>
+<ol>
+<li>در پنل با کلید اصلی یک پروژه بسازید و <code>api_key</code> را کپی کنید.</li>
+<li>در env اپ:<br>
+  <code>CHATBOT_API_URL=https://YOUR_HOST/chatbot/api/chat.php</code><br>
+  <code>CHATBOT_API_KEY=کلید_همان_پروژه</code>
+</li>
+<li>فقط به <code>chat.php</code> درخواست بزنید.</li>
+<li>دانش همان پروژه را از پنل (محتوا → انتخاب پروژه) یا از knowledge API پر کنید.</li>
+<li>برای اپ دیگر، پروژه و کلید جدا بسازید — دانش قاطی نمی‌شود.</li>
+</ol>
+
+<pre># .env نمونه
+CHATBOT_API_URL=https://193.x.x.x/chatbot/api/chat.php
+CHATBOT_API_KEY=a1b2c3d4e5f6...</pre>
+
+<!-- ========== ERRORS ========== -->
+<h2 id="errors">۱۰. خطاها و کدهای رایج</h2>
+<table>
+<tr><th>HTTP</th><th>معنی رایج</th></tr>
+<tr><td>400</td><td>JSON نامعتبر، فیلد اجباری، stages نامعتبر</td></tr>
+<tr><td>401</td><td>کلید نیست / اشتباه است / برای projects نیاز به کلید اصلی</td></tr>
+<tr><td>404</td><td>چانک یا پروژه یافت نشد</td></tr>
+<tr><td>405</td><td>متد HTTP اشتباه</td></tr>
+<tr><td>429</td><td>محدودیت نرخ (اگر فعال باشد)</td></tr>
+<tr><td>500</td><td>خطای سرور، GapGPT، دسترسی فایل، SQLite</td></tr>
+</table>
+<pre>{ "success": false, "error": "متن خطا به فارسی" }</pre>
+<p>یا:</p>
+<pre>{ "error": "احراز هویت نامعتبر. کلید API هسته یا کلید پروژه را بررسی کنید." }</pre>
+
+<!-- ========== LIMITS ========== -->
+<h2 id="limits">۱۱. محدودیت‌ها و نکات مهم</h2>
+<ul>
+<li><b>تایپ انسانی / تأخیر حروف</b> فقط در پنل وب است؛ API پاسخ کامل را یکجا می‌دهد.</li>
+<li><b>قیمت جهانی فلزات</b> در صورت وجود در هسته، فقط وقتی پیام مرتبط با قیمت باشد به پرامپت تزریق می‌شود؛ قیمت ریالی فروش invent نمی‌شود مگر در دانش نوشته باشید.</li>
+<li>حداکثر چند چانک مرتبط در هر درخواست تزریق می‌شود (<code>max_relevant_chunks</code> در تنظیمات).</li>
+<li>تاریخچه گفتگوی اپ را خودتان هم نگه دارید و در فیلد <code>history</code> بفرستید تا مکالمه پیوسته بماند.</li>
+<li>پوشه‌های <code>data/</code> و <code>knowledge/projects/</code> باید برای کاربر PHP (مثلاً www-data) قابل‌نوشتن باشند.</li>
+<li>CORS پیش‌فرض اغلب <code>*</code> است؛ برای production می‌توانید محدود کنید.</li>
+</ul>
+
+<div class="note">
+<strong>چک‌لیست اتصال اپ جدید</strong>
+<ol>
+<li>پروژه ساخته شده و کلید کپی شده</li>
+<li>دانش پروژه پر شده یا عمداً روی default مانده</li>
+<li>یک درخواست تست chat با همان کلید 200 برمی‌گرداند</li>
+<li>در پاسخ <code>project</code> / <code>knowledge_source</code> مطابق انتظار است</li>
+</ol>
+</div>
+
+<p style="margin-top:40px;color:var(--muted);font-size:.85rem">این سند با قابلیت‌های فعلی هسته هم‌تراز است. برای تست تعاملی از پنل استفاده کنید.</p>
+</div>
+</body>
+</html>

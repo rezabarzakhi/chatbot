@@ -1,0 +1,11 @@
+/config/config.php
+/data/*
+!/data/.gitkeep
+/logs
+*.log
+.env*
+/knowledge/projects/
+/knowledge/chunks/
+/knowledge/knowledge.md
+/knowledge/script.md
+/knowledge/stages.json

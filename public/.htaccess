@@ -1,0 +1,11 @@
+# اگر DocumentRoot روی public باشد
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # اگر فایل یا پوشه وجود نداشت، به index.html برو (برای SPA آینده)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
+</IfModule>
